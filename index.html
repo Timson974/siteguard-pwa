@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#E9EDF0" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="icons/icon-192.png" />
+  <link rel="stylesheet" href="style.css" />
+  <title>SiteGuard</title>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <div class="brand">
+      <svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><rect x="5" y="5" width="22" height="22" rx="4" fill="none" stroke="#F08A5D" stroke-width="3"/><path d="M5 12h6M21 20h6" stroke="#14202B" stroke-width="3" stroke-linecap="round"/></svg>
+      <h1>SiteGuard</h1>
+    </div>
+    <div class="lang" role="group" aria-label="Language">
+      <button data-lang="ru" aria-pressed="true">RU</button>
+      <button data-lang="en" aria-pressed="false">EN</button>
+      <button data-lang="kk" aria-pressed="false">ҚАЗ</button>
+    </div>
+  </header>
+
+  <main>
+    <section class="stage" id="stage" data-state="idle">
+      <video id="video" playsinline muted></video>
+      <img id="photo" class="hidden" alt="" />
+      <canvas id="overlay"></canvas>
+      <i class="corner tl"></i><i class="corner tr"></i><i class="corner bl"></i><i class="corner br"></i>
+      <span class="pill" id="status"></span>
+    </section>
+    <p id="banner" class="banner" role="status" aria-live="polite"></p>
+    <p id="counts" class="counts muted"></p>
+    <p id="alert" class="alert hidden"></p>
+    <div class="actions">
+      <button id="btnStart" class="btn primary" data-i18n="btn.start"></button>
+      <button id="btnStop" class="btn" data-i18n="btn.stop" disabled></button>
+      <button id="btnPhoto" class="btn" data-i18n="btn.photo"></button>
+      <input id="photoFile" type="file" accept="image/*" class="hidden" />
+    </div>
+
+    <section id="tab-classes" class="panel">
+      <h2 data-i18n="cls.title"></h2>
+      <p class="muted" data-i18n="cls.help"></p>
+      <p id="clsInfo" class="note"></p>
+      <div class="actions"><button id="clsAll" class="btn" data-i18n="cls.all"></button><button id="clsNone" class="btn" data-i18n="cls.none"></button></div>
+      <div id="clsList" class="cls-list"></div>
+      <h2 style="margin-top:28px;font-size:1.2rem" data-i18n="cls.missing"></h2>
+      <p class="muted" id="missing" data-i18n="cls.missingList"></p>
+    </section>
+
+    <section id="tab-settings" class="panel">
+      <h2 data-i18n="set.title"></h2>
+      <p id="modelName" class="note"></p>
+      <label><span class="lbl"><span data-i18n="set.conf"></span>: <b id="confVal"></b></span><input id="conf" type="range" min="0.1" max="0.9" step="0.05" /></label>
+      <label><span class="lbl"><span data-i18n="set.iou"></span>: <b id="iouVal"></b></span><input id="iouThr" type="range" min="0.2" max="0.8" step="0.05" /></label>
+      <label><span class="lbl" data-i18n="set.size"></span>
+        <select id="size"><option value="320">320 (fast)</option><option value="480">480</option><option value="640">640</option></select></label>
+      <label class="check"><input id="mirror" type="checkbox" /><span data-i18n="set.mirror"></span></label>
+      <h2 style="margin-top:28px;font-size:1.2rem" data-i18n="set.file"></h2>
+      <p class="muted small" data-i18n="set.hint"></p>
+      <input id="modelFile" type="file" accept=".onnx" />
+      <label><span class="lbl" data-i18n="set.names"></span><textarea id="names" class="names" rows="3" placeholder="helmet, vest, no_helmet, no_vest, person"></textarea></label>
+      <div class="actions"><button id="btnLoad" class="btn primary" data-i18n="set.load"></button><button id="btnReset" class="btn" data-i18n="set.reset"></button></div>
+      <p class="muted small" data-i18n="set.privacy"></p>
+    </section>
+  </main>
+  <footer><p class="muted small" data-i18n="foot"></p><p class="muted small">html v1 · <span id="ver">app.js ✗</span></p></footer>
+</div>
+
+<nav class="tabbar"><div class="tabbar-in">
+  <button data-tab="live" class="active"><svg viewBox="0 0 24 24"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2"/><rect x="8" y="9" width="8" height="6" rx="1"/></svg><span data-i18n="nav.live"></span></button>
+  <button data-tab="classes"><svg viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01"/></svg><span data-i18n="nav.classes"></span></button>
+  <button data-tab="settings"><svg viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg><span data-i18n="nav.settings"></span></button>
+</div></nav>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>
