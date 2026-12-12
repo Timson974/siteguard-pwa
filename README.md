@@ -3,7 +3,7 @@
 Object / PPE detection in the browser. YOLOv8 runs **on the device** through onnxruntime-web (WASM): no server, no uploads, works offline after the first load.
 
 - Default model: YOLOv8n (COCO, 80 classes, `models/yolov8n.onnx`).
-- **Your own SiteGuard model:** `yolo export model=best.pt format=onnx imgsz=640 opset=12`, then Model tab -> choose the .onnx, type the class names from `data.yaml` in order, Load. Stored on the device.
+- **Your own SiteGuard model:** `yolo export model=best.pt format=onnx imgsz=640 opset=12`, then Model tab -> choose the .onnx, class names are read from the file automatically (or type them from `data.yaml` in order), Load. Stored on the device.
 - Class names that start with `no_`, `no-` or `without` (e.g. `no_helmet`) raise a red violation banner.
 - Class tab: which classes the model knows, and checkboxes to hide some on screen.
 - Camera (rear by default), photo test, RU / EN / KK.

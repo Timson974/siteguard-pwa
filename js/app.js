@@ -1,6 +1,8 @@
 import { startCamera, stopCamera } from "./camera.js";
 import { loadModel, detect } from "./yolo.js";
-import { t, applyI18n, setLang } from "./i18n.js";
+import { t, applyI18n, setLang, getLang } from "./i18n.js";
+import { displayName } from "./classnames.js";
+import { readClassNames } from "./onnxmeta.js";
 
 const $ = (id) => document.getElementById(id);
 const video = $("video"), photo = $("photo"), canvas = $("overlay"), ctx = canvas.getContext("2d");
@@ -21,7 +23,8 @@ function renderBanner() { $("banner").textContent = t(bannerS.key, bannerS.p); $
 function setStatus(k, extra = "") { statusS = k; $("status").textContent = t(k) + extra; }
 const save = () => localStorage.setItem(SKEY, JSON.stringify(settings));
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-const name = (i) => names[i] ?? `class ${i}`;
+const rawName = (i) => names[i] ?? `class ${i}`; // used for logic (violations)
+const name = (i) => displayName(rawName(i), getLang()); // shown to the user
 
 // ---------- model ----------
 async function useCoco() {
@@ -40,12 +43,14 @@ function afterModel() {
 }
 $("btnLoad").onclick = async () => {
   const f = $("modelFile").files[0];
-  const list = $("names").value.split(/[,\n]/).map((s) => s.trim()).filter(Boolean);
+  let list = $("names").value.split(/[,\n]/).map((s) => s.trim()).filter(Boolean);
   if (!f) return banner("msg.err", { m: "no file" }, "bad");
-  if (!list.length) return banner("needNames", {}, "bad");
   try {
     setStatus("st.loading"); banner("msg.loading");
-    session = await loadModel(new Uint8Array(await f.arrayBuffer()));
+    const bytes = new Uint8Array(await f.arrayBuffer());
+    if (!list.length) list = readClassNames(bytes) ?? []; // typed names win, otherwise read them from the file
+    if (!list.length) { setStatus("st.idle"); return banner("needNames", {}, "bad"); }
+    session = await loadModel(bytes);
     names = list; modelLabel = f.name;
     localStorage.setItem(NKEY, JSON.stringify({ file: f.name, names: list }));
     hidden = new Set(); localStorage.setItem(HKEY, "[]");
@@ -53,6 +58,12 @@ $("btnLoad").onclick = async () => {
     // the file itself is kept in IndexedDB so it survives a reload
     await idbPut("model", f);
   } catch (e) { setStatus("st.error"); banner("msg.err", { m: e.message || String(e) }, "bad"); }
+};
+$("modelFile").onchange = async (e) => { // show the names found in the file so they can be checked
+  const f = e.target.files[0]; if (!f) return;
+  const found = readClassNames(new Uint8Array(await f.arrayBuffer()));
+  $("names").value = found ? found.join(", ") : "";
+  if (found) banner("namesFound", { n: found.length }, "ok");
 };
 $("btnReset").onclick = async () => { try { await idbDel("model"); await useCoco(); } catch (e) { banner("msg.err", { m: e.message }, "bad"); } };
 
@@ -70,7 +81,7 @@ function renderClasses() {
   names.forEach((n, i) => {
     const l = document.createElement("label");
     l.className = "check";
-    l.innerHTML = `<input type="checkbox" ${hidden.has(i) ? "" : "checked"} data-i="${i}" /><span>${esc(n)}${!custom && OFFICE.has(n) ? `<span class="tag">${esc(t("cls.office"))}</span>` : ""}</span>`;
+    l.innerHTML = `<input type="checkbox" ${hidden.has(i) ? "" : "checked"} data-i="${i}" /><span>${esc(displayName(n, getLang()))}${!custom && OFFICE.has(n) ? `<span class="tag">${esc(t("cls.office"))}</span>` : ""}</span>`;
     $("clsList").appendChild(l);
   });
   $("missing").style.display = custom ? "none" : "";
@@ -95,7 +106,7 @@ function redraw() {
   ctx.lineWidth = 3 * k; ctx.font = `600 ${15 * k}px system-ui, sans-serif`; ctx.textBaseline = "top";
   const counts = {}, viol = new Set();
   for (const b of shown) {
-    const n = name(b.cls), bad = isViolation(n);
+    const n = name(b.cls), bad = isViolation(rawName(b.cls));
     if (bad) viol.add(n);
     counts[n] = (counts[n] || 0) + 1;
     const col = bad ? "#C0332A" : PALETTE[b.cls % PALETTE.length];
@@ -180,7 +191,7 @@ document.querySelectorAll(".lang [data-lang]").forEach((b) => b.addEventListener
 window.addEventListener("langchange", () => { renderBanner(); setStatus(statusS); renderClasses(); if (session) $("modelName").textContent = t("set.current", { m: modelLabel + ` (${names.length})` }); redraw(); });
 
 // ---------- init ----------
-applyI18n(); initSettings(); setStatus("st.idle"); banner("msg.idle"); $("ver").textContent = "app.js v1";
+applyI18n(); initSettings(); setStatus("st.idle"); banner("msg.idle"); $("ver").textContent = "app.js v3";
 (async () => {
   try {
     const saved = JSON.parse(localStorage.getItem(NKEY) || "null"), f = saved && await idbGet("model");

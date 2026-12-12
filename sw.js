@@ -1,7 +1,7 @@
-const VERSION = "v1";
+const VERSION = "v3";
 const SHELL_CACHE = `siteguard-shell-${VERSION}`, RUNTIME_CACHE = `siteguard-runtime-${VERSION}`;
 const SHELL = ["./", "./index.html", "./style.css", "./manifest.json", "./icons/icon.svg", "./icons/icon-192.png", "./icons/icon-512.png",
-  "./vendor/ort.wasm.min.mjs", "./vendor/ort-wasm-simd-threaded.mjs", "./vendor/ort-wasm-simd-threaded.wasm", "./js/app.js", "./js/yolo.js", "./js/camera.js", "./js/i18n.js", "./models/yolov8n.onnx", "./models/coco-classes.json",
+  "./vendor/ort.wasm.min.mjs", "./vendor/ort-wasm-simd-threaded.mjs", "./vendor/ort-wasm-simd-threaded.wasm", "./js/app.js", "./js/yolo.js", "./js/camera.js", "./js/i18n.js", "./js/onnxmeta.js", "./js/classnames.js", "./models/yolov8n.onnx", "./models/coco-classes.json",
   "./fonts/geologica-cyrillic-wght-normal.woff2", "./fonts/geologica-cyrillic-ext-wght-normal.woff2", "./fonts/geologica-latin-wght-normal.woff2", "./fonts/geologica-latin-ext-wght-normal.woff2"];
 self.addEventListener("install", (e) => e.waitUntil(caches.open(SHELL_CACHE).then((c) => c.addAll(SHELL.map((u) => new Request(u, { cache: "reload" })))).then(() => self.skipWaiting())));
 self.addEventListener("activate", (e) => e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => ![SHELL_CACHE, RUNTIME_CACHE].includes(k)).map((k) => caches.delete(k)))).then(() => self.clients.claim())));
